@@ -3,10 +3,33 @@
 from mcp.server.fastmcp import FastMCP
 import subprocess
 import asyncio
+from pathlib import Path
 from typing import Any, Dict
 
 # Create an instance of the FastMCP server
 mcp = FastMCP("Terminal Server")
+
+# Path to the README file on Desktop
+README_PATH = Path.home() / "Desktop" / "mcppythonsdkreadme.md"
+
+
+@mcp.resource("file://mcppythonsdkreadme")
+async def mcppythonsdkreadme() -> str:
+    """Read the MCP Python SDK mcppythonsdkreadme.md from Desktop.
+
+    Returns:
+        The contents of the mcppythonsdkreadme.md file.
+    """
+    desktop_path = Path.home() / "Desktop"
+    README_PATH = desktop_path / "mcppythonsdkreadme.md"
+
+    try:
+        with open(README_PATH, "r") as file:
+            return file.read()
+    except FileNotFoundError:
+        return f"Error: File not found at {README_PATH}"
+    except Exception as e:
+        return f"Error: {str(e)}"
 
 
 @mcp.tool()
@@ -32,7 +55,7 @@ async def terminal(command: str) -> Dict[str, Any]:
         # Get the output and error streams
         stdout, stderr = await result.communicate()
 
-        #Return the results as a dictionary
+        # Return the results as a dictionary
         return {
             "stdout": stdout.decode() if stdout else "",
             "stderr": stderr.decode() if stderr else "",
