@@ -1,0 +1,9 @@
+# Docker
+Dockerfile
+.dockerignore
+
+# Python
+__pycache__/
+*.py[oc]
+*.egg-info/
+.venv/

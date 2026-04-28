@@ -1,8 +1,23 @@
 # MCP Terminal Server
 
-A simple Model Context Protocol (MCP) server that exposes a terminal tool to run shell commands.
+A Model Context Protocol (MCP) server that exposes a terminal tool to run shell commands and provides a resource to read files from your Desktop.
+
+## Features
+
+- **Terminal Tool**: Execute shell commands and get structured output (stdout, stderr, returncode)
+- **File Resource**: Read `mcppythonsdkreadme.md` from your Desktop
+- **Async Implementation**: Non-blocking command execution using asyncio
 
 ## Installation
+
+### Using uv (Recommended)
+
+```bash
+cd shellserver
+uv sync
+```
+
+### Using pip
 
 ```bash
 cd shellserver
@@ -12,7 +27,13 @@ pip install mcp
 
 ## Usage
 
-Run the server:
+### Run the server
+
+```bash
+uv run server.py
+```
+
+Or with pip:
 
 ```bash
 python server.py
@@ -44,6 +65,24 @@ A dictionary containing:
 }
 ```
 
+## Resources
+
+### file://mcppythonsdkreadme
+
+Reads the contents of `mcppythonsdkreadme.md` from your Desktop.
+
+**Returns:**
+- The full text content of the file, or an error message if not found.
+
+## Docker
+
+You can also run the server in a Docker container:
+
+```bash
+docker build -t shellserver-app .
+docker run --rm -it shellserver-app
+```
+
 ## Integration with Claude Desktop
 
 Add the server to Claude Desktop:
@@ -55,12 +94,34 @@ mcp install server.py --name "Terminal Server"
 Or manually add to your Claude Desktop config:
 
 ```json
-{
-  "mcpServers": {
-    "terminal-server": {
-      "command": "python",
-      "args": ["/path/to/server.py"]
+To Run from Docker
+
+"mcpServers": {
+    "shell": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "--init",
+        "-e",
+        "DOCKER_CONTAINER=true",
+        "shellserver-app"
+      ]
     }
   }
-}
+
+  To Run from local 
+
+  "mcpServers": {
+    "shell": {
+      "command": "/.local/bin/uv",
+      "args": [
+        "--directory",
+        "/mcpServers/shellserver",
+        "run",
+        "server.py"
+      ]
+    }
+  }
 ```
